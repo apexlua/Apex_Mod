@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Mod — Minecraft Mod & Resource Page</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            mr: {
+              bg: '#16181c',
+              card: '#26292f',
+              cardHover: '#2e323a',
+              pill: '#32363f',
+              border: '#32363f',
+              green: '#1bd96a',
+              greenHover: '#17c25e',
+              greenDark: '#173828',
+              text: '#e6e8ec',
+              muted: '#9ba1ae',
+              footer: '#121915',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #16181c;
+      color: #e6e8ec;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar matching Modrinth dark aesthetic */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #16181c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #32363f;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #464b57;
+    }
+
+    /* Syntax Highlighting Token Colors */
+    .tok-keyword { color: #ff7b72; font-weight: 500; }
+    .tok-string { color: #a5d6ff; }
+    .tok-comment { color: #8b949e; font-style: italic; }
+    .tok-number { color: #79c0ff; }
+
+    /* Line numbers table styling */
+    .code-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .code-line-num {
+      user-select: none;
+      text-align: right;
+      padding-right: 1rem;
+      padding-left: 1rem;
+      color: #636b78;
+      width: 1%;
+      white-space: nowrap;
+      border-right: 1px solid #32363f;
+    }
+    .code-line-content {
+      padding-left: 1rem;
+      padding-right: 1rem;
+      white-space: pre;
+    }
+    .code-row:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-mr-green selection:text-black">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-mr-card border border-mr-green/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+      <div class="w-6 h-6 rounded-full bg-mr-green/20 text-mr-green flex items-center justify-center">
+        <i data-lucide="check" class="w-4 h-4"></i>
+      </div>
+      <span id="toastMessage" class="text-sm font-medium">Action completed!</span>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-[#16181c] border-b border-[#26292f]">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Left: Official Green Modrinth Wrench-Circle Logo + Brand Name -->
+      <div class="flex items-center shrink-0">
+        <a href="#" onclick="switchTab('description'); return false;" class="flex items-center gap-2.5 group">
+          <div class="w-8 h-8 flex items-center justify-center text-[#1bd96a] group-hover:scale-105 transition-transform">
+            <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="16" cy="16" r="12.5" stroke="#1bd96a" stroke-width="3" stroke-dasharray="60 18" stroke-linecap="round" transform="rotate(-35 16 16)"/>
+              <circle cx="16" cy="16" r="7.5" stroke="#1bd96a" stroke-width="2.6" stroke-dasharray="32 15" stroke-linecap="round" transform="rotate(140 16 16)"/>
+              <path d="M13.5 18.5L18.5 13.5M18.5 13.5H15M18.5 13.5V17" stroke="#1bd96a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span id="siteBrandName" class="text-[22px] font-extrabold tracking-tight text-white leading-none">modrinth</span>
+        </a>
+      </div>
+
+      <!-- Center Navigation Links: Discover content + Host a server + Get Modrinth App -->
+      <div class="flex items-center gap-4 lg:gap-7">
+        <!-- Discover Content Pill Button -->
+        <div class="relative">
+          <button id="discoverDropdownBtn" onclick="toggleDiscoverMenu()" class="flex items-center gap-2 bg-[#26292f] hover:bg-[#2f333b] text-white text-sm font-semibold px-4 py-2 rounded-full transition-colors">
+            <i data-lucide="box" class="w-4 h-4 text-white"></i>
+            <span>Discover content</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-white"></i>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div id="discoverDropdown" class="hidden absolute left-0 mt-2 w-60 bg-[#26292f] border border-[#32363f] rounded-2xl shadow-2xl p-2 z-50">
+            <button onclick="switchTab('description'); toggleDiscoverMenu();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#32363f] flex items-center gap-3 transition-colors">
+              <i data-lucide="box" class="w-4 h-4 text-[#1bd96a]"></i>
+              <span class="text-sm font-semibold text-white">Mods</span>
+            </button>
+            <button onclick="switchTab('description'); toggleDiscoverMenu();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#32363f] flex items-center gap-3 transition-colors">
+              <i data-lucide="palette" class="w-4 h-4 text-sky-400"></i>
+              <span class="text-sm font-semibold text-white">Resource Packs</span>
+            </button>
+            <button onclick="switchTab('description'); toggleDiscoverMenu();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#32363f] flex items-center gap-3 transition-colors">
+              <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+              <span class="text-sm font-semibold text-white">Shaders</span>
+            </button>
+            <button onclick="switchTab('versions'); toggleDiscoverMenu();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#32363f] flex items-center gap-3 transition-colors">
+              <i data-lucide="layers" class="w-4 h-4 text-purple-400"></i>
+              <span class="text-sm font-semibold text-white">Modpacks</span>
+            </button>
+            <button onclick="switchTab('code'); toggleDiscoverMenu();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#32363f] flex items-center gap-3 transition-colors">
+              <i data-lucide="plug" class="w-4 h-4 text-emerald-400"></i>
+              <span class="text-sm font-semibold text-white">Plugins</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Host a server -->
+        <button onclick="showToast('Modrinth Hosting: Ready for Fabric 1.21 – 26.4.1 servers!')" class="hidden md:flex items-center gap-2 text-sm font-semibold text-[#b0b7c3] hover:text-white transition-colors">
+          <i data-lucide="server" class="w-4 h-4"></i>
+          <span>Host a server</span>
+        </button>
+
+        <!-- Get Modrinth App -->
+        <button onclick="openDownloadModal()" class="hidden md:flex items-center gap-2 text-sm font-semibold text-[#b0b7c3] hover:text-white transition-colors">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Get Modrinth App</span>
+        </button>
+      </div>
+
+      <!-- Right Actions: Pill Green "Sign in" Button + Circular Gear Settings Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="signInNavBtn" onclick="openSignInModal()" class="flex items-center gap-2 bg-[#1bd96a] hover:bg-[#17c25e] text-[#111814] font-bold text-sm px-4 py-2 rounded-full shadow-lg shadow-[#1bd96a]/10 transition-all active:scale-95">
+          <i data-lucide="log-in" class="w-4 h-4 stroke-[2.4]"></i>
+          <span id="signInNavLabel">Sign in</span>
+        </button>
+
+        <button onclick="openSiteSettingsModal()" title="Settings & Resource Code Manager" class="w-9 h-9 rounded-full bg-[#26292f] hover:bg-[#2f333b] flex items-center justify-center text-[#b0b7c3] hover:text-white transition-colors">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 pt-7 pb-16">
+    
+    <!-- PROJECT HEADER (APEX MOD) -->
+    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-mr-border">
+      
+      <!-- Left: Mod Icon + Title + Tagline + Stats -->
+      <div class="flex items-start sm:items-center gap-4 sm:gap-5">
+        <!-- Square Rounded Mod Icon with Fallback -->
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-mr-card border border-mr-border flex items-center justify-center shrink-0 shadow-inner overflow-hidden relative">
+          <img
+            id="modIconImg"
+            src="https://raw.githubusercontent.com/apexlua/Apex_Mod/517564cd393c90ac1ebde03f1da880506c8afacb/1797060754261.png"
+            alt="Apex Mod Logo"
+            class="w-full h-full object-cover"
+            onerror="handleIconError(this)"
+          />
+          <div id="modIconFallback" class="hidden w-full h-full bg-gradient-to-br from-[#1bd96a]/20 via-mr-card to-emerald-950 flex flex-col items-center justify-center text-mr-green">
+            <svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 19 22 19 12 2"></polygon>
+              <line x1="12" y1="9" x2="12" y2="14"></line>
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Apex Mod</h1>
+            <span class="text-xs font-mono font-semibold bg-mr-greenDark text-mr-green border border-mr-green/30 px-2.5 py-0.5 rounded-full">Fabric 1.21 – 26.x</span>
+          </div>
+          
+          <p class="text-sm sm:text-base text-mr-muted max-w-2xl leading-snug">
+            High-performance Crystal PvP (CPvP) &amp; FPS booster mod featuring Fast Place, custom block outlines, and ultra-smooth rendering for Minecraft 1.21 – 26.x.
+          </p>
+
+          <!-- Stats Row -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-sm text-mr-muted font-medium">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4 text-mr-muted"></i>
+              <span id="downloadCounterText" class="text-white font-semibold">14.8K</span>
+              <span>downloads</span>
+            </div>
+            <span class="text-mr-border">•</span>
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="heart" class="w-4 h-4 text-mr-muted"></i>
+              <span id="followerCounterText" class="text-white font-semibold">1.2K</span>
+              <span>followers</span>
+            </div>
+            <span class="text-mr-border">•</span>
+            <span class="inline-flex items-center gap-1.5 bg-mr-card border border-mr-border text-mr-muted text-xs font-semibold px-2.5 py-1 rounded-full">
+              Optimization
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-mr-card border border-mr-border text-mr-muted text-xs font-semibold px-2.5 py-1 rounded-full">
+              PvP
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-mr-card border border-mr-border text-mr-muted text-xs font-semibold px-2.5 py-1 rounded-full">
+              Resource &amp; Visuals
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Primary Action Buttons (Download, Like, Bookmark, Copy Link) -->
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <!-- Main Green Download Button -> Opens Modrinth-Style Download Modal -->
+        <button onclick="openDownloadModal()" class="flex items-center gap-2 bg-mr-green hover:bg-mr-greenHover text-[#111814] font-bold text-sm sm:text-base px-5 py-2.5 rounded-full shadow-lg shadow-mr-green/15 transition-all active:scale-95">
+          <i data-lucide="download" class="w-5 h-5 stroke-[2.5]"></i>
+          <span>Download</span>
+        </button>
+
+        <!-- Like / Heart Toggle -->
+        <button id="likeBtn" onclick="toggleLike()" title="Follow Apex Mod" class="w-11 h-11 rounded-full bg-mr-card hover:bg-mr-cardHover border border-mr-border flex items-center justify-center text-mr-muted hover:text-white transition-colors">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Bookmark Toggle -->
+        <button id="bookmarkBtn" onclick="toggleBookmark()" title="Save to Collection" class="w-11 h-11 rounded-full bg-mr-card hover:bg-mr-cardHover border border-mr-border flex items-center justify-center text-mr-muted hover:text-white transition-colors">
+          <i data-lucide="bookmark" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Copy Direct JAR Link -->
+        <button onclick="copyDirectJarLink()" title="Copy Direct .jar Download Link" class="w-11 h-11 rounded-full bg-mr-card hover:bg-mr-cardHover border border-mr-border flex items-center justify-center text-mr-muted hover:text-mr-green transition-colors">
+          <i data-lucide="link" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN MAIN WORKSPACE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 items-start">
+      
+      <!-- LEFT COLUMN (~70% -> 8 cols on 12-col grid) -->
+      <div class="lg:col-span-8 space-y-5">
+        
+        <!-- Pill-Style Tab Switcher -->
+        <div class="inline-flex flex-wrap items-center gap-1.5 bg-mr-card p-1.5 rounded-full border border-mr-border">
+          <button id="tab-description" onclick="switchTab('description')" class="tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all bg-mr-greenDark text-mr-green">
+            Description
+          </button>
+          <button id="tab-changelog" onclick="switchTab('changelog')" class="tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all text-mr-muted hover:text-white">
+            Changelog
+          </button>
+          <button id="tab-versions" onclick="switchTab('versions')" class="tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all text-mr-muted hover:text-white">
+            Versions
+          </button>
+          <button id="tab-code" onclick="switchTab('code')" class="tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all text-mr-muted hover:text-white flex items-center gap-1.5">
+            <i data-lucide="code" class="w-4 h-4"></i>
+            <span>Resource Code</span>
+          </button>
+        </div>
+
+        <!-- TAB PANEL 1: DESCRIPTION -->
+        <div id="panel-description" class="bg-mr-card border border-mr-border rounded-2xl p-6 sm:p-8 space-y-6">
+          <div class="space-y-4 text-[#d5d9e2] leading-relaxed">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Apex Mod — CPvP Smoothness, Fast Place &amp; FPS Boost</h2>
+            
+            <p class="text-[15px]">
+              <strong>Apex Mod</strong> is an all-in-one lightweight Fabric client mod and visual resource enhancer engineered specifically for <strong>Crystal PvP (CPvP)</strong> players and competitive Minecraft gameplay. It combines frame-rate optimization, zero-delay block placement, and crisp custom block outlines across <strong>Minecraft 1.21 through 26.x</strong>.
+            </p>
+
+            <!-- Feature Highlights Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              <div class="bg-[#1b1e23] border border-mr-border rounded-xl p-4 space-y-1.5">
+                <div class="flex items-center gap-2 text-mr-green font-bold text-sm">
+                  <i data-lucide="zap" class="w-4 h-4"></i>
+                  <span>Massive FPS Boost</span>
+                </div>
+                <p class="text-xs text-mr-muted leading-relaxed">
+                  Eliminates micro-stutters, optimizes particle &amp; crystal explosion rendering, and stabilizes high frame rates during heavy combat.
+                </p>
+              </div>
+
+              <div class="bg-[#1b1e23] border border-mr-border rounded-xl p-4 space-y-1.5">
+                <div class="flex items-center gap-2 text-mr-green font-bold text-sm">
+                  <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>
+                  <span>Fast Place (Zero Delay)</span>
+                </div>
+                <p class="text-xs text-mr-muted leading-relaxed">
+                  Removes right-click placement cooldown delay for rapid obsidian, end crystal, and respawn anchor placement in CPvP.
+                </p>
+              </div>
+
+              <div class="bg-[#1b1e23] border border-mr-border rounded-xl p-4 space-y-1.5">
+                <div class="flex items-center gap-2 text-mr-green font-bold text-sm">
+                  <i data-lucide="box-select" class="w-4 h-4"></i>
+                  <span>Custom Block Outlines</span>
+                </div>
+                <p class="text-xs text-mr-muted leading-relaxed">
+                  Resource-pack-style clean, high-contrast block selection outlines and visual tweaks so you never miss a crystal placement.
+                </p>
+              </div>
+
+              <div class="bg-[#1b1e23] border border-mr-border rounded-xl p-4 space-y-1.5">
+                <div class="flex items-center gap-2 text-mr-green font-bold text-sm">
+                  <i data-lucide="activity" class="w-4 h-4"></i>
+                  <span>Ultra CPvP Smoothness</span>
+                </div>
+                <p class="text-xs text-mr-muted leading-relaxed">
+                  Smooth crystal breaking animations, responsive client-side feedback, and full compatibility across Fabric 1.21.1 – 26.x.
+                </p>
+              </div>
+            </div>
+
+            <h3 class="text-xl font-bold text-white pt-3">Key Features</h3>
+            <ul class="list-disc pl-5 space-y-2 text-[15px] text-[#cfd4de]">
+              <li><strong>FPS Optimization Engine:</strong> Reduces unnecessary render passes during multi-crystal detonations and totem pops.</li>
+              <li><strong>Fast Place Mechanics:</strong> Instant block &amp; crystal placement responsiveness tailored for high-CPS and low-ping Crystal PvP.</li>
+              <li><strong>Clean Block &amp; Target Outlines:</strong> Sharp visual block outlines that act like an integrated PvP resource pack overlay.</li>
+              <li><strong>Universal Version Support:</strong> Works seamlessly on <strong>Fabric</strong> from <strong>1.21 / 1.21.1</strong> all the way up to <strong>26.4.1</strong>.</li>
+            </ul>
+
+            <h3 class="text-xl font-bold text-white pt-3">How to Install Apex Mod (Fabric)</h3>
+            <ol class="list-decimal pl-5 space-y-2 text-[15px] text-[#cfd4de]">
+              <li>Install <strong>Fabric Loader</strong> for your Minecraft version (<code class="bg-mr-pill px-1.5 py-0.5 rounded text-xs font-mono text-white">1.21.1</code> – <code class="bg-mr-pill px-1.5 py-0.5 rounded text-xs font-mono text-white">26.4.1</code>).</li>
+              <li>Download <strong>Fabric API</strong> and place it in your <code class="bg-mr-pill px-1.5 py-0.5 rounded text-xs font-mono text-white">.minecraft/mods</code> folder.</li>
+              <li>Click the green <strong>Download</strong> button above, select your game version, and drop <code class="bg-mr-pill px-1.5 py-0.5 rounded text-xs font-mono text-mr-green">ApexMod.jar</code> into your <code class="bg-mr-pill px-1.5 py-0.5 rounded text-xs font-mono text-white">mods</code> folder.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: CHANGELOG -->
+        <div id="panel-changelog" class="hidden bg-mr-card border border-mr-border rounded-2xl p-6 sm:p-8 space-y-5">
+          <div class="flex items-center justify-between border-b border-mr-border pb-4">
+            <div>
+              <h2 class="text-xl font-bold text-white">Release Changelog</h2>
+              <p class="text-sm text-mr-muted">Version history for Apex Mod (Fabric 1.21 – 26.x)</p>
+            </div>
+            <span class="bg-mr-greenDark text-mr-green font-mono text-xs font-bold px-3 py-1 rounded-full">Fabric Only</span>
+          </div>
+
+          <div class="space-y-4">
+            <div class="bg-[#16181c] border border-mr-border rounded-xl p-5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-mr-green text-base">v2.6.0 — 26.x &amp; 1.21.11 Universal Build</span>
+                  <span class="text-[11px] bg-mr-greenDark text-mr-green px-2 py-0.5 rounded-full font-semibold">Latest</span>
+                </div>
+                <span class="text-xs text-mr-muted">Fabric 1.21.1 – 26.4.1</span>
+              </div>
+              <ul class="list-disc pl-5 text-sm text-[#cfd4de] space-y-1">
+                <li>Added full compatibility for Minecraft <strong>26.1.x – 26.4.1</strong> alongside <strong>1.21.1 – 1.21.11</strong>.</li>
+                <li>Improved Fast Place consistency for obsidian and crystal chaining in CPvP.</li>
+                <li>Upgraded custom block outline shader/renderer for higher FPS and zero stutter.</li>
+              </ul>
+            </div>
+
+            <div class="bg-[#16181c] border border-mr-border rounded-xl p-5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono font-bold text-white text-base">v1.21.4 — CPvP Smoothness Update</span>
+                <span class="text-xs text-mr-muted">Fabric 1.21.1 – 1.21.4</span>
+              </div>
+              <ul class="list-disc pl-5 text-sm text-[#cfd4de] space-y-1">
+                <li>Reduced crystal explosion particle overhead for +35% average FPS boost.</li>
+                <li>Refined block selection outline thickness and contrast.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 3: VERSIONS (ALL 1.21 TO 26.x RELEASES) -->
+        <div id="panel-versions" class="hidden bg-mr-card border border-mr-border rounded-2xl overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-mr-border flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Versions (Fabric 1.21 – 26.4.1)</h2>
+              <p class="text-xs text-mr-muted">All builds target Fabric Loader exclusively</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 bg-[#352d24] text-[#e8a85a] border border-[#52412e] text-xs font-semibold px-3 py-1 rounded-full">
+                Fabric Only
+              </span>
+            </div>
+          </div>
+          <div class="divide-y divide-mr-border" id="versionsTableList">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- TAB PANEL 4: RESOURCE CODE / CONFIG -->
+        <div id="panel-code" class="hidden bg-mr-card border border-mr-border rounded-2xl overflow-hidden">
+          <!-- Code Toolbar Header -->
+          <div class="bg-[#1e2126] px-4 sm:px-6 py-3.5 border-b border-mr-border flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-[#ff5f56]"></span>
+                <span class="w-3 h-3 rounded-full bg-[#ffbd2e]"></span>
+                <span class="w-3 h-3 rounded-full bg-[#27c93f]"></span>
+              </div>
+              <div class="h-4 w-[1px] bg-mr-border"></div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="file-code-2" class="w-4 h-4 text-mr-green"></i>
+                <span id="codeFileNameDisplay" class="font-mono text-sm font-semibold text-white">ApexModClient.java</span>
+                <span class="text-[11px] font-mono uppercase bg-mr-pill text-mr-green px-2 py-0.5 rounded-md">Fabric</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons for Code -->
+            <div class="flex items-center gap-2">
+              <button onclick="openEditCodeModal()" class="flex items-center gap-1.5 bg-mr-pill hover:bg-[#3f4450] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                <i data-lucide="file-edit" class="w-3.5 h-3.5 text-mr-green"></i>
+                <span>Paste / Edit Your Code</span>
+              </button>
+              <button onclick="copyResourceCode()" class="flex items-center gap-1.5 bg-mr-green hover:bg-mr-greenHover text-black text-xs font-bold px-3.5 py-1.5 rounded-lg transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Code</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Syntax Highlighted Code Table with Line Numbers -->
+          <div class="bg-[#16181c] overflow-x-auto max-h-[560px] font-mono text-xs sm:text-[13px] leading-6 py-3">
+            <table class="code-table">
+              <tbody id="codeLinesContainer">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Code Footer Stats -->
+          <div class="bg-[#1e2126] px-5 py-2.5 border-t border-mr-border flex items-center justify-between text-xs text-mr-muted font-mono">
+            <span id="codeStatsInfo">0 lines • 0 KB</span>
+            <span>Apex Mod Resource Source • Editable</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: SIDEBAR CARDS -->
+      <aside class="lg:col-span-4 space-y-5">
+        
+        <!-- 1. COMPATIBILITY CARD -->
+        <div class="bg-mr-card border border-mr-border rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Compatibility</h3>
+          
+          <div class="space-y-2">
+            <p class="text-xs font-semibold text-mr-muted">Minecraft: Java Edition</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">26.4.1</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">26.4</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">26.3</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">26.2</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">26.1.x</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">1.21.11</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">1.21.8</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">1.21.5</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">1.21.4</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">1.21.3</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">1.21.1</span>
+              <span class="bg-mr-pill text-mr-text text-xs font-mono font-medium px-2.5 py-1 rounded-full">1.21</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-semibold text-mr-muted">Platforms</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="inline-flex items-center gap-1.5 bg-[#352d24] text-[#e8a85a] border border-[#52412e] text-xs font-semibold px-3 py-1 rounded-full">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/>
+                  <path d="M19 17V5a2 2 0 0 0-2-2H4"/>
+                </svg>
+                Fabric
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-semibold text-mr-muted">Supported environments</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="inline-flex items-center gap-1.5 bg-mr-pill text-mr-text text-xs font-medium px-2.5 py-1 rounded-full">
+                <i data-lucide="monitor" class="w-3.5 h-3.5 text-mr-muted"></i>
+                Client-side
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. LINKS CARD -->
+        <div class="bg-mr-card border border-mr-border rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-bold text-white">Links</h3>
+          <ul class="space-y-2.5 text-sm font-medium text-mr-muted">
+            <li>
+              <a href="https://github.com/apexlua/Apex_Mod" target="_blank" rel="noopener noreferrer" class="hover:text-white flex items-center gap-2.5 transition-colors">
+                <i data-lucide="code-2" class="w-4 h-4"></i>
+                <span>View source on GitHub</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 ml-auto opacity-60"></i>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/apexlua/Apex_Mod/issues" target="_blank" rel="noopener noreferrer" class="hover:text-white flex items-center gap-2.5 transition-colors">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                <span>Report issues</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 ml-auto opacity-60"></i>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/apexlua/Apex_Mod/raw/16022d28179052f625789f91e57ba2c5bdca6662/ApexMod.jar" class="hover:text-mr-green flex items-center gap-2.5 transition-colors">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Direct .jar download</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 ml-auto opacity-60"></i>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 3. TAGS CARD -->
+        <div class="bg-mr-card border border-mr-border rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-bold text-white">Tags</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="bg-mr-pill text-mr-muted text-xs font-medium px-2.5 py-1 rounded-full">Optimization</span>
+            <span class="bg-mr-pill text-mr-muted text-xs font-medium px-2.5 py-1 rounded-full">PvP</span>
+            <span class="bg-mr-pill text-mr-muted text-xs font-medium px-2.5 py-1 rounded-full">CPvP</span>
+            <span class="bg-mr-pill text-mr-muted text-xs font-medium px-2.5 py-1 rounded-full">FPS Boost</span>
+            <span class="bg-mr-pill text-mr-muted text-xs font-medium px-2.5 py-1 rounded-full">Fast Place</span>
+            <span class="bg-mr-pill text-mr-muted text-xs font-medium px-2.5 py-1 rounded-full">Utility</span>
+          </div>
+        </div>
+
+        <!-- 4. CREATORS CARD -->
+        <div class="bg-mr-card border border-mr-border rounded-2xl p-5 space-y-3.5">
+          <h3 class="text-base font-bold text-white">Creators</h3>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-mr-green to-emerald-700 text-black font-extrabold flex items-center justify-center text-sm uppercase">
+                A
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-white">apexlua</span>
+                  <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-400"></i>
+                </div>
+                <p class="text-xs text-mr-muted">Owner</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. DETAILS CARD -->
+        <div class="bg-mr-card border border-mr-border rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-bold text-white">Details</h3>
+          <ul class="space-y-2.5 text-sm text-mr-muted">
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="scale" class="w-4 h-4 shrink-0"></i>
+              <span>Licensed <span class="text-[#58a6ff] font-medium">MIT</span></span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
+              <span>Published <span class="text-mr-text">2025</span></span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+              <span>Updated <span class="text-mr-text">Recently</span></span>
+            </li>
+          </ul>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-mr-footer border-t border-[#1e2b24] pt-12 pb-10 mt-auto">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10">
+        
+        <!-- Brand & Social Column -->
+        <div class="md:col-span-4 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 flex items-center justify-center text-[#1bd96a]">
+              <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="16" r="12.5" stroke="#1bd96a" stroke-width="3" stroke-dasharray="60 18" stroke-linecap="round" transform="rotate(-35 16 16)"/>
+                <circle cx="16" cy="16" r="7.5" stroke="#1bd96a" stroke-width="2.6" stroke-dasharray="32 15" stroke-linecap="round" transform="rotate(140 16 16)"/>
+                <path d="M13.5 18.5L18.5 13.5M18.5 13.5H15M18.5 13.5V17" stroke="#1bd96a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span id="footerBrandName" class="text-xl font-extrabold text-white tracking-tight">modrinth</span>
+          </div>
+
+          <div class="flex items-center gap-3 text-mr-muted">
+            <a href="https://github.com/apexlua/Apex_Mod" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" title="GitHub"><i data-lucide="github" class="w-5 h-5"></i></a>
+            <a href="#" onclick="showToast('Discord link coming soon!'); return false;" class="hover:text-white transition-colors" title="Discord"><i data-lucide="message-square" class="w-5 h-5"></i></a>
+            <a href="#" onclick="showToast('YouTube channel coming soon!'); return false;" class="hover:text-white transition-colors" title="YouTube"><i data-lucide="youtube" class="w-5 h-5"></i></a>
+          </div>
+
+          <p class="text-xs text-mr-muted leading-relaxed">
+            <span id="footerBrandSub">Apex Mod</span> is <span class="text-mr-green font-medium">open source</span>.<br>
+            © 2026 apexlua.
+          </p>
+        </div>
+
+        <!-- 4 Navigation Link Columns -->
+        <div class="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8 text-sm">
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-white">About</h4>
+            <ul class="space-y-2 text-mr-muted">
+              <li><a href="#" onclick="switchTab('description'); return false;" class="hover:text-white transition-colors">Features</a></li>
+              <li><a href="#" onclick="switchTab('changelog'); return false;" class="hover:text-white transition-colors">Changelog</a></li>
+              <li><a href="#" onclick="switchTab('versions'); return false;" class="hover:text-white transition-colors">Releases</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-white">Downloads</h4>
+            <ul class="space-y-2 text-mr-muted">
+              <li><a href="#" onclick="openDownloadModal('26.4.1'); return false;" class="hover:text-white transition-colors">Fabric 26.x</a></li>
+              <li><a href="#" onclick="openDownloadModal('1.21.11'); return false;" class="hover:text-white transition-colors">Fabric 1.21.11</a></li>
+              <li><a href="#" onclick="openDownloadModal('1.21.1'); return false;" class="hover:text-white transition-colors">Fabric 1.21.1</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-white">Resources</h4>
+            <ul class="space-y-2 text-mr-muted">
+              <li><a href="https://github.com/apexlua/Apex_Mod" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">GitHub Repo</a></li>
+              <li><a href="https://github.com/apexlua/Apex_Mod/issues" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Report issues</a></li>
+              <li><a href="#" onclick="switchTab('code'); return false;" class="hover:text-white transition-colors">Resource Code</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-white">Legal</h4>
+            <ul class="space-y-2 text-mr-muted">
+              <li><a href="https://github.com/apexlua/Apex_Mod" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">MIT License</a></li>
+              <li><a href="#" onclick="showToast('Standard open-source MIT terms apply.'); return false;" class="hover:text-white transition-colors">Terms of Use</a></li>
+              <li><a href="#" onclick="showToast('No personal data is collected; settings stay in your browser.'); return false;" class="hover:text-white transition-colors">Privacy Policy</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-[#1e2b24] text-center">
+        <p class="text-[11px] uppercase tracking-wider text-[#627068] font-medium">
+          NOT AN OFFICIAL MINECRAFT SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: MODRINTH-STYLE DOWNLOAD MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="downloadModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeDownloadModal()">
+    <div class="bg-mr-card border border-mr-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-[#1e2126] border-b border-mr-border flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-mr-greenDark border border-mr-green/40 text-mr-green flex items-center justify-center">
+            <i data-lucide="download" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Download Apex Mod</h2>
+            <p class="text-xs text-mr-muted">Select your Minecraft version for Fabric</p>
+          </div>
+        </div>
+        <button onclick="closeDownloadModal()" class="text-mr-muted hover:text-white p-1.5 rounded-lg hover:bg-mr-pill transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5">
+        <!-- Step 1: Game Version Selector -->
+        <div class="space-y-2">
+          <label for="modalGameVersion" class="block text-xs font-bold text-mr-muted uppercase tracking-wider">1. Game Version</label>
+          <select id="modalGameVersion" onchange="updateSelectedDownloadInfo()" class="w-full bg-[#16181c] border border-mr-border focus:border-mr-green rounded-xl px-4 py-3 text-sm font-mono font-semibold text-white outline-none transition-colors">
+            <option value="26.4.1">26.4.1 (Latest)</option>
+            <option value="26.4">26.4</option>
+            <option value="26.3">26.3</option>
+            <option value="26.2">26.2</option>
+            <option value="26.1">26.1</option>
+            <option value="1.21.11">1.21.11</option>
+            <option value="1.21.8">1.21.8</option>
+            <option value="1.21.5">1.21.5</option>
+            <option value="1.21.4">1.21.4</option>
+            <option value="1.21.3">1.21.3</option>
+            <option value="1.21.1">1.21.1</option>
+            <option value="1.21">1.21</option>
+          </select>
+        </div>
+
+        <!-- Step 2: Platform / Mod Loader (Fabric Only) -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-mr-muted uppercase tracking-wider">2. Platform (Mod Loader)</label>
+          <div class="flex items-center justify-between bg-[#16181c] border border-mr-green/50 rounded-xl px-4 py-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-[#352d24] text-[#e8a85a] flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/>
+                  <path d="M19 17V5a2 2 0 0 0-2-2H4"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-white">Fabric</p>
+                <p class="text-xs text-mr-muted">Exclusive loader for Apex Mod</p>
+              </div>
+            </div>
+            <span class="text-xs font-semibold bg-mr-greenDark text-mr-green px-2.5 py-1 rounded-full">Selected</span>
+          </div>
+        </div>
+
+        <!-- File Info Box -->
+        <div class="bg-[#16181c] border border-mr-border rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-mr-muted">File Name:</span>
+            <span class="font-mono font-semibold text-white">ApexMod.jar</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-mr-muted">Target Environment:</span>
+            <span id="modalSelectedSummary" class="font-mono text-mr-green">Fabric • MC 26.4.1</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-mr-muted">Required Dependency:</span>
+            <span class="text-amber-400 font-medium">Fabric API</span>
+          </div>
+        </div>
+
+        <!-- Direct Download Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
+          <a
+            href="https://github.com/apexlua/Apex_Mod/raw/16022d28179052f625789f91e57ba2c5bdca6662/ApexMod.jar"
+            download="ApexMod.jar"
+            onclick="triggerDownloadFeedback()"
+            class="w-full sm:flex-1 flex items-center justify-center gap-2 bg-mr-green hover:bg-mr-greenHover text-[#111814] font-bold text-sm py-3 px-5 rounded-full shadow-lg shadow-mr-green/20 transition-all active:scale-95"
+          >
+            <i data-lucide="download" class="w-4 h-4 stroke-[2.5]"></i>
+            <span>Download ApexMod.jar</span>
+          </a>
+
+          <button type="button" onclick="copyDirectJarLink()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-mr-pill hover:bg-[#3f4450] text-white font-semibold text-sm py-3 px-4 rounded-full transition-colors">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy Link</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: RESOURCE CODE EDITOR MODAL                                   -->
+  <!-- ===================================================================== -->
+  <div id="editCodeModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeEditCodeModal()">
+    <div class="bg-mr-card border border-mr-border rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-[#1e2126] border-b border-mr-border flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-mr-greenDark text-mr-green flex items-center justify-center">
+            <i data-lucide="file-code-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Edit Resource Code</h3>
+            <p class="text-xs text-mr-muted">Paste or customize the Java/Config source displayed in the Resource Code tab</p>
+          </div>
+        </div>
+        <button onclick="closeEditCodeModal()" class="text-mr-muted hover:text-white p-1 rounded-lg hover:bg-mr-pill transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveCustomCode(event)" class="p-6 space-y-4">
+        <div>
+          <label for="editFileNameInput" class="block text-xs font-semibold text-mr-muted uppercase mb-1.5">File Name</label>
+          <input
+            type="text"
+            id="editFileNameInput"
+            placeholder="ApexModClient.java"
+            required
+            class="w-full bg-[#16181c] border border-mr-border focus:border-mr-green rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none"
+          />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="editCodeTextarea" class="block text-xs font-semibold text-mr-muted uppercase">Source / Config Code</label>
+            <button type="button" onclick="resetDefaultCode()" class="text-xs font-medium text-mr-muted hover:text-mr-green transition-colors">
+              Reset to default
+            </button>
+          </div>
+          <textarea
+            id="editCodeTextarea"
+            rows="12"
+            spellcheck="false"
+            placeholder="Paste your Java or JSON config code here..."
+            class="w-full bg-[#16181c] border border-mr-border focus:border-mr-green rounded-xl p-3.5 text-xs sm:text-sm font-mono text-[#e6e8ec] outline-none leading-relaxed resize-y"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-mr-border">
+          <button type="button" onclick="closeEditCodeModal()" class="px-4 py-2 rounded-full text-xs font-semibold bg-mr-pill text-mr-muted hover:text-white transition-colors">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-mr-green text-black hover:bg-mr-greenHover transition-colors">
+            Save &amp; Preview Code
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: SIGN IN / CREATOR LOGIN                                      -->
+  <!-- ===================================================================== -->
+  <div id="signInModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeSignInModal()">
+    <div class="bg-mr-card border border-mr-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-[#1e2126] border-b border-mr-border flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-mr-greenDark text-mr-green flex items-center justify-center">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Creator Sign In</h3>
+            <p class="text-xs text-mr-muted">Sign in as apexlua to edit resource code</p>
+          </div>
+        </div>
+        <button onclick="closeSignInModal()" class="text-mr-muted hover:text-white p-1 rounded-lg hover:bg-mr-pill transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleCreatorSignIn(event)" class="p-6 space-y-4">
+        <div>
+          <label for="creatorUsernameInput" class="block text-xs font-semibold text-mr-muted uppercase mb-1.5">Creator Username</label>
+          <input type="text" id="creatorUsernameInput" value="apexlua" required class="w-full bg-[#16181c] border border-mr-border focus:border-mr-green rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label for="creatorPasswordInput" class="block text-xs font-semibold text-mr-muted uppercase mb-1.5">Access Key / Password</label>
+          <input type="password" id="creatorPasswordInput" placeholder="Enter any creator key..." required class="w-full bg-[#16181c] border border-mr-border focus:border-mr-green rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="closeSignInModal(); openEditCodeModal();" class="text-xs font-semibold text-mr-green hover:underline">
+            Skip &amp; Edit Resource Code →
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-bold bg-mr-green text-black hover:bg-mr-greenHover transition-colors">
+            Sign in
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: SITE BRANDING & RESOURCE MANAGER SETTINGS                    -->
+  <!-- ===================================================================== -->
+  <div id="siteSettingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeSiteSettingsModal()">
+    <div class="bg-mr-card border border-mr-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-[#1e2126] border-b border-mr-border flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Settings &amp; Resource Code</h3>
+        <button onclick="closeSiteSettingsModal()" class="text-mr-muted hover:text-white p-1 rounded-lg hover:bg-mr-pill transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label for="brandNameInput" class="block text-xs font-semibold text-mr-muted uppercase mb-1.5">Header Brand Name</label>
+          <input type="text" id="brandNameInput" value="modrinth" class="w-full bg-[#16181c] border border-mr-border focus:border-mr-green rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div class="pt-1">
+          <button type="button" onclick="closeSiteSettingsModal(); openEditCodeModal();" class="w-full flex items-center justify-center gap-2 bg-[#16181c] hover:bg-mr-pill border border-mr-border text-mr-green font-semibold text-xs py-2.5 px-4 rounded-xl transition-colors">
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+            <span>Open Resource Code Editor</span>
+          </button>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-mr-border">
+          <button type="button" onclick="closeSiteSettingsModal()" class="px-4 py-2 rounded-full text-xs font-semibold bg-mr-pill text-mr-muted hover:text-white transition-colors">Cancel</button>
+          <button type="button" onclick="saveSiteBrandName()" class="px-5 py-2 rounded-full text-xs font-bold bg-mr-green text-black hover:bg-mr-greenHover transition-colors">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    const APEX_JAR_URL = "https://github.com/apexlua/Apex_Mod/raw/16022d28179052f625789f91e57ba2c5bdca6662/ApexMod.jar";
+    const SUPPORTED_VERSIONS = [
+      { mc: "26.4.1", badge: "Release", date: "Latest 26.x" },
+      { mc: "26.4", badge: "Release", date: "26.x Series" },
+      { mc: "26.3", badge: "Release", date: "26.x Series" },
+      { mc: "26.2", badge: "Release", date: "26.x Series" },
+      { mc: "26.1", badge: "Release", date: "26.x Series" },
+      { mc: "1.21.11", badge: "Release", date: "1.21 Series" },
+      { mc: "1.21.8", badge: "Release", date: "1.21 Series" },
+      { mc: "1.21.5", badge: "Release", date: "1.21 Series" },
+      { mc: "1.21.4", badge: "Release", date: "1.21 Series" },
+      { mc: "1.21.3", badge: "Release", date: "1.21 Series" },
+      { mc: "1.21.1", badge: "Release", date: "1.21 Series" },
+      { mc: "1.21", badge: "Release", date: "Base 1.21" }
+    ];
+
+    const DEFAULT_APEX_CODE = `package dev.apexlua.apexmod;
+
+import net.fabricmc.api.ClientModInitializer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Apex Mod - Fabric Client Initializer (1.21 - 26.x)
+ * Features: FPS Boost, Fast Place, CPvP Smoothness & Custom Block Outlines
+ */
+public class ApexModClient implements ClientModInitializer {
+    public static final String MOD_ID = "apexmod";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    public static boolean fastPlaceEnabled = true;
+    public static boolean customOutlineEnabled = true;
+    public static boolean fpsBoostEnabled = true;
+
+    @Override
+    public void onInitializeClient() {
+        LOGGER.info("[ApexMod] Loaded Fabric CPvP & FPS Optimization Suite (1.21 - 26.x)");
+    }
+}`;
+
+    let customCodeState = {
+      fileName: "ApexModClient.java",
+      code: DEFAULT_APEX_CODE,
+      liked: false,
+      bookmarked: false
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedState();
+      renderVersionsTable();
+      renderCodeViewer();
+      updateLikeBookmarkUI();
+      lucide.createIcons();
+    });
+
+    // Close open modals on Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeDownloadModal();
+        closeEditCodeModal();
+        closeSignInModal();
+        closeSiteSettingsModal();
+      }
+    });
+
+    function loadSavedState() {
+      try {
+        const saved = localStorage.getItem("apexmod_site_state_v1");
+        if (saved) {
+          customCodeState = { ...customCodeState, ...JSON.parse(saved) };
+        }
+        const savedBrand = localStorage.getItem("apexmod_brand_name");
+        if (savedBrand) {
+          applyBrandName(savedBrand);
+        }
+      } catch (e) {
+        console.warn("Could not read localStorage:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("apexmod_site_state_v1", JSON.stringify(customCodeState));
+      } catch (e) {
+        console.warn("Could not save to localStorage:", e);
+      }
+    }
+
+    // Handle icon image fallback gracefully
+    function handleIconError(imgEl) {
+      imgEl.classList.add("hidden");
+      document.getElementById("modIconFallback").classList.remove("hidden");
+    }
+
+    // Tab Switcher
+    function switchTab(tabName) {
+      const tabs = ["description", "changelog", "versions", "code"];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (t === tabName) {
+          btn.className = "tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all bg-mr-greenDark text-mr-green flex items-center gap-1.5";
+          panel.classList.remove("hidden");
+        } else {
+          btn.className = "tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition-all text-mr-muted hover:text-white flex items-center gap-1.5";
+          panel.classList.add("hidden");
+        }
+      });
+    }
+
+    // Render Versions List in Versions Tab
+    function renderVersionsTable() {
+      const container = document.getElementById("versionsTableList");
+      container.innerHTML = SUPPORTED_VERSIONS.map(v => `
+        <div class="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors">
+          <div class="flex items-center gap-3.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-mr-green shrink-0"></span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-white text-sm">Apex Mod — MC ${v.mc}</span>
+                <span class="text-[11px] font-semibold bg-[#352d24] text-[#e8a85a] px-2 py-0.5 rounded-full">Fabric</span>
+                <span class="text-[11px] font-mono bg-mr-pill text-mr-muted px-2 py-0.5 rounded-full">${v.mc}</span>
+              </div>
+              <p class="text-xs text-mr-muted font-mono mt-0.5">ApexMod.jar • ${v.date}</p>
+            </div>
+          </div>
+
+          <a
+            href="${APEX_JAR_URL}"
+            download="ApexMod.jar"
+            onclick="triggerDownloadFeedback('${v.mc}')"
+            class="flex items-center gap-1.5 bg-mr-pill hover:bg-mr-green hover:text-black text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
+          >
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Download</span>
+          </a>
+        </div>
+      `).join("");
+    }
+
+    // Modrinth-Style Download Modal Controls
+    function openDownloadModal(preselectVer) {
+      if (preselectVer) {
+        const select = document.getElementById("modalGameVersion");
+        if (select) select.value = preselectVer;
+      }
+      updateSelectedDownloadInfo();
+      document.getElementById("downloadModal").classList.remove("hidden");
+    }
+
+    function closeDownloadModal() {
+      document.getElementById("downloadModal").classList.add("hidden");
+    }
+
+    function updateSelectedDownloadInfo() {
+      const ver = document.getElementById("modalGameVersion").value;
+      document.getElementById("modalSelectedSummary").textContent = `Fabric • MC ${ver}`;
+    }
+
+    function triggerDownloadFeedback(ver) {
+      const selectedVer = ver || document.getElementById("modalGameVersion").value;
+      showToast(`Downloading ApexMod.jar for Fabric ${selectedVer}...`);
+      setTimeout(() => {
+        closeDownloadModal();
+      }, 600);
+    }
+
+    // Modern Clipboard Helper with Legacy Fallback
+    async function copyToClipboard(text, successMsg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const tempInput = document.createElement("textarea");
+          tempInput.value = text;
+          tempInput.style.position = "fixed";
+          tempInput.style.opacity = "0";
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand("copy");
+          document.body.removeChild(tempInput);
+        }
+        showToast(successMsg);
+      } catch (err) {
+        showToast("Failed to copy to clipboard.");
+      }
+    }
+
+    function copyDirectJarLink() {
+      copyToClipboard(APEX_JAR_URL, "Direct .jar download link copied!");
+    }
+
+    // Resource Code Viewer & Editor
+    function highlightSyntax(line) {
+      let escaped = escapeHtml(line);
+      if (/^\s*(\/\/|--|#|\*)/.test(escaped)) {
+        return `<span class="tok-comment">${escaped}</span>`;
+      }
+      escaped = escaped.replace(/(&quot;.*?&quot;|&#039;.*?&#039;)/g, '<span class="tok-string">$1</span>');
+      escaped = escaped.replace(/\b(public|private|protected|static|final|class|void|return|import|package|boolean|true|false|new|if|else)\b/g, '<span class="tok-keyword">$1</span>');
+      escaped = escaped.replace(/\b(\d+)\b/g, '<span class="tok-number">$1</span>');
+      return escaped;
+    }
+
+    function renderCodeViewer() {
+      document.getElementById("codeFileNameDisplay").textContent = customCodeState.fileName;
+      const lines = (customCodeState.code || "").split("\n");
+      const tbody = document.getElementById("codeLinesContainer");
+      tbody.innerHTML = lines.map((line, index) => `
+        <tr class="code-row">
+          <td class="code-line-num">${index + 1}</td>
+          <td class="code-line-content">${highlightSyntax(line)}</td>
+        </tr>
+      `).join("");
+
+      const bytes = new Blob([customCodeState.code || ""]).size;
+      const kb = (bytes / 1024).toFixed(2);
+      document.getElementById("codeStatsInfo").textContent = `${lines.length} lines • ${kb} KB`;
+    }
+
+    function copyResourceCode() {
+      copyToClipboard(customCodeState.code, "Resource code copied to clipboard!");
+    }
+
+    function openEditCodeModal() {
+      document.getElementById("editFileNameInput").value = customCodeState.fileName;
+      document.getElementById("editCodeTextarea").value = customCodeState.code;
+      document.getElementById("editCodeModal").classList.remove("hidden");
+    }
+
+    function closeEditCodeModal() {
+      document.getElementById("editCodeModal").classList.add("hidden");
+    }
+
+    function resetDefaultCode() {
+      document.getElementById("editFileNameInput").value = "ApexModClient.java";
+      document.getElementById("editCodeTextarea").value = DEFAULT_APEX_CODE;
+      showToast("Restored default template");
+    }
+
+    function saveCustomCode(e) {
+      e.preventDefault();
+      customCodeState.fileName = document.getElementById("editFileNameInput").value.trim() || "ApexModClient.java";
+      customCodeState.code = document.getElementById("editCodeTextarea").value;
+      saveState();
+      renderCodeViewer();
+      closeEditCodeModal();
+      switchTab("code");
+      showToast("Resource code saved!");
+    }
+
+    // Like & Bookmark Toggles
+    function toggleLike() {
+      customCodeState.liked = !customCodeState.liked;
+      saveState();
+      updateLikeBookmarkUI();
+      showToast(customCodeState.liked ? "Following Apex Mod!" : "Unfollowed Apex Mod");
+    }
+
+    function toggleBookmark() {
+      customCodeState.bookmarked = !customCodeState.bookmarked;
+      saveState();
+      updateLikeBookmarkUI();
+      showToast(customCodeState.bookmarked ? "Saved to bookmarks!" : "Removed bookmark");
+    }
+
+    function updateLikeBookmarkUI() {
+      const likeBtn = document.getElementById("likeBtn");
+      likeBtn.className = customCodeState.liked
+        ? "w-11 h-11 rounded-full bg-mr-greenDark border border-mr-green text-mr-green flex items-center justify-center transition-colors"
+        : "w-11 h-11 rounded-full bg-mr-card hover:bg-mr-cardHover border border-mr-border text-mr-muted hover:text-white flex items-center justify-center transition-colors";
+
+      const bookmarkBtn = document.getElementById("bookmarkBtn");
+      bookmarkBtn.className = customCodeState.bookmarked
+        ? "w-11 h-11 rounded-full bg-mr-greenDark border border-mr-green text-mr-green flex items-center justify-center transition-colors"
+        : "w-11 h-11 rounded-full bg-mr-card hover:bg-mr-cardHover border border-mr-border text-mr-muted hover:text-white flex items-center justify-center transition-colors";
+    }
+
+    // Discover Dropdown
+    function toggleDiscoverMenu() {
+      document.getElementById("discoverDropdown").classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = document.getElementById("discoverDropdownBtn");
+      const menu = document.getElementById("discoverDropdown");
+      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.add("hidden");
+      }
+    });
+
+    // Sign In & Site Branding Modals
+    function openSignInModal() {
+      document.getElementById("signInModal").classList.remove("hidden");
+    }
+
+    function closeSignInModal() {
+      document.getElementById("signInModal").classList.add("hidden");
+    }
+
+    function handleCreatorSignIn(e) {
+      e.preventDefault();
+      const user = document.getElementById("creatorUsernameInput").value.trim() || "apexlua";
+      document.getElementById("signInNavLabel").textContent = user;
+      closeSignInModal();
+      openEditCodeModal();
+      showToast(`Signed in as ${user}! Resource Code editor unlocked.`);
+    }
+
+    function openSiteSettingsModal() {
+      document.getElementById("brandNameInput").value = document.getElementById("siteBrandName").textContent;
+      document.getElementById("siteSettingsModal").classList.remove("hidden");
+    }
+
+    function closeSiteSettingsModal() {
+      document.getElementById("siteSettingsModal").classList.add("hidden");
+    }
+
+    function saveSiteBrandName() {
+      const name = document.getElementById("brandNameInput").value.trim() || "modrinth";
+      applyBrandName(name);
+      localStorage.setItem("apexmod_brand_name", name);
+      closeSiteSettingsModal();
+      showToast(`Site brand updated to ${name}`);
+    }
+
+    function applyBrandName(name) {
+      document.getElementById("siteBrandName").textContent = name.toLowerCase();
+      document.getElementById("footerBrandName").textContent = name.toLowerCase();
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMessage").textContent = msg;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
